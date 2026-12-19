@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BDU Tuyển sinh 2026 — Hệ thống Web 3-Tier AWS</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- TOP FLOATING PILL BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchTab('home')">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">BDU Portal</div>
+          <div class="brand-sub">Đại học Bình Dương</div>
+        </div>
+      </div>
+
+      <nav class="nav-pill-group" aria-label="Điều hướng chính">
+        <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Tổng quan</span>
+        </button>
+        <button class="nav-btn" data-tab="register" onclick="switchTab('register')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <span>Đăng ký</span>
+        </button>
+        <button class="nav-btn" data-tab="lookup" onclick="switchTab('lookup')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Tra cứu</span>
+        </button>
+        <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Thống kê</span>
+        </button>
+        <button class="nav-btn" data-tab="admin" onclick="switchTab('admin')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Quản trị</span>
+          <span class="nav-count tabular" id="nav-pending-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="nav-utilities">
+        <button class="search-trigger" onclick="openCmdModal()" title="Tìm nhanh (Ctrl + K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="search-label">Tìm nhanh...</span>
+          <span class="kbd-chip">Ctrl K</span>
+        </button>
+
+        <button class="icon-circle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối">
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+
+        <button class="icon-circle-btn dark" onclick="refreshCloudInfo(true)" title="Kiểm tra nhanh AWS 3-Tier">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span class="dot-badge" id="nav-health-dot"></span>
+        </button>
+
+        <div class="avatar-pill" id="topbar-avatar" onclick="switchTab('admin')" title="Cán bộ Tuyển sinh">BD</div>
+
+        <button class="btn btn-primary" onclick="switchTab('register')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Nộp hồ sơ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- PAGE HEADER (Talmo "Studio" Header Strip) -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title" id="page-main-title">Tuyển sinh 2026</h1>
+        <p class="page-subtitle" id="page-main-subtitle">
+          <span id="today-date-str">Đang tải...</span> •
+          <strong id="header-pending-summary">0 hồ sơ đang chờ xét duyệt</strong> •
+          Hệ thống Web 3-Tier trên AWS
+        </p>
+      </div>
+      <div class="header-right">
+        <div class="status-weather-pill" id="header-status-pill" onclick="refreshCloudInfo(true)" title="Nhấn để kiểm tra lại kết nối Backend & Database">
+          <div class="status-pill-item">
+            <span class="pulse-dot offline" id="dot-backend"></span>
+            <div class="status-pill-text">
+              <span class="sw-label">Backend</span>
+              <span class="sw-state" id="status-backend-text">Đang kiểm tra...</span>
+            </div>
+          </div>
+          <span class="status-pill-divider" aria-hidden="true"></span>
+          <div class="status-pill-item">
+            <span class="pulse-dot offline" id="dot-database"></span>
+            <div class="status-pill-text">
+              <span class="sw-label">Database</span>
+              <span class="sw-state" id="status-database-text">Đang kiểm tra...</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="switchTab('register')">
+          <span>+ Đăng ký xét tuyển</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         TAB 1: TỔNG QUAN (Talmo Bento Dashboard)
+         ================================================================ -->
+    <section id="tab-home" class="tab-section active">
+      <!-- 4 KPI Bento Row (1 Obsidian + 3 White) -->
+      <div class="bento-kpi-row">
+        <div class="bento-card obsidian kpi-card interactive bento-item">
+          <div class="kpi-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Tổng hồ sơ tuyển sinh</span>
+          </div>
+          <div class="kpi-metric-row">
+            <div class="kpi-value tabular"><span id="kpi-total">0</span><span class="kpi-denom" id="kpi-quota-denom">/ 1,270</span></div>
+          </div>
+          <div class="kpi-foot">
+            <span id="kpi-fill-rate">Đồng bộ RDS MySQL</span>
+            <svg class="sparkline-svg" viewBox="0 0 84 28">
+              <path class="sparkline-path" d="M2 22 C 14 20, 18 12, 28 15 C 38 18, 44 6, 54 11 C 64 16, 70 4, 82 7" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bento-card kpi-card interactive bento-item">
+          <div class="kpi-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Đang chờ &amp; thẩm định</span>
+          </div>
+          <div class="kpi-metric-row">
+            <div class="kpi-value tabular" id="kpi-pending">0</div>
+          </div>
+          <div class="kpi-foot">
+            <span id="kpi-pending-detail">Chờ xử lý / Bổ sung</span>
+          </div>
+        </div>
+
+        <div class="bento-card kpi-card interactive bento-item">
+          <div class="kpi-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Tài liệu đính kèm</span>
+          </div>
+          <div class="kpi-metric-row">
+            <div class="kpi-value tabular" id="kpi-docs">0</div>
+          </div>
+          <div class="kpi-foot">
+            <span id="kpi-docs-detail">Lưu trữ Amazon S3 / Local</span>
+          </div>
+        </div>
+
+        <div class="bento-card kpi-card interactive bento-item">
+          <div class="kpi-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Đã trúng tuyển</span>
+          </div>
+          <div class="kpi-metric-row">
+            <div class="kpi-value tabular" id="kpi-approved">0</div>
+          </div>
+          <div class="kpi-foot">
+            <span id="kpi-avg-foot">Điểm xét tuyển TB: --</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Asymmetric Bento Split: 66% White Major Board + 34% Obsidian AWS Live -->
+      <div class="bento-main-split">
+        <div class="bento-card bento-item">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Danh mục Ngành đào tạo 2026</h2>
+              <p class="card-sub">Chọn ngành phù hợp để nộp hồ sơ xét tuyển trực tuyến</p>
+            </div>
+            <div class="segmented-control" id="major-filter-seg">
+              <button class="seg-btn active" onclick="filterMajors('ALL', this)">Tất cả</button>
+              <button class="seg-btn" onclick="filterMajors('TECH', this)">Công nghệ</button>
+              <button class="seg-btn" onclick="filterMajors('OTHER', this)">Kinh tế &amp; Khác</button>
+            </div>
+          </div>
+
+          <div class="major-board-head">
+            <span>Ngành &amp; Khoa đào tạo</span>
+            <span>Tổ hợp • Điểm sàn • Chỉ tiêu</span>
+            <span style="text-align:right">Thao tác</span>
+          </div>
+          <div class="major-board" id="majors-list"></div>
+        </div>
+
+        <!-- Right Obsidian Card ("Next up" style -> AWS 3-Tier Live Monitor) -->
+        <div class="bento-card obsidian aws-live-card bento-item">
+          <div>
+            <div class="card-header" style="margin-bottom:14px">
+              <div>
+                <h2 class="card-title" style="color:#fff">Hạ tầng AWS 3-Tier</h2>
+                <p class="card-sub">Giám sát cân bằng tải thời gian thực</p>
+              </div>
+              <span class="pulse-dot" id="card-pulse-dot"></span>
+            </div>
+
+            <div class="aws-kicker">Backend Node đang phục vụ (Tier 2)</div>
+            <div class="aws-node-headline" id="info-be-host">Đang kiểm tra...</div>
+            <div class="aws-node-meta" id="info-uptime-line">Uptime: -- • Lưu trữ: --</div>
+
+            <div class="tier-stack">
+              <div class="avatar-group" title="3-Tier Architecture: Frontend -> Backend -> RDS -> S3">
+                <div class="tier-chip">FE</div>
+                <div class="tier-chip">BE</div>
+                <div class="tier-chip ok">DB</div>
+                <div class="tier-chip">S3</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-ghost-dark btn-sm" onclick="refreshCloudInfo(true)">Test LB</button>
+                <button class="btn btn-white btn-sm" onclick="switchTab('stats')">Biểu đồ</button>
+              </div>
+            </div>
+
+            <div class="aws-detail-list" style="margin-top:14px">
+              <div class="aws-detail-row"><span>Frontend Node (Tier 1)</span><code id="info-fe-host">--</code></div>
+              <div class="aws-detail-row"><span>Database (Tier 3)</span><code id="info-db-status">--</code></div>
+              <div class="aws-detail-row"><span>Object Storage</span><code id="info-storage">--</code></div>
+              <div class="aws-detail-row"><span>Uptime Backend</span><code id="info-uptime">--</code></div>
+            </div>
+          </div>
+
+          <div style="margin-top:8px">
+            <div class="after-that-title">Tra cứu nhanh hồ sơ mẫu</div>
+            <div class="quick-sample-item" onclick="quickLookup('BDU2026-100001')">
+              <span class="qs-code">100001</span>
+              <div style="flex:1;min-width:0">
+                <div class="qs-name">Nguyễn Minh Khang</div>
+                <div class="qs-sub">Robot &amp; AI • Đã trúng tuyển</div>
+              </div>
+              <span style="color:var(--text-on-dark-muted)">›</span>
+            </div>
+            <div class="quick-sample-item" onclick="quickLookup('BDU2026-100004')">
+              <span class="qs-code">100004</span>
+              <div style="flex:1;min-width:0">
+                <div class="qs-name">Phạm Thị Kim Ngân</div>
+                <div class="qs-sub">QTKD • Chờ tiếp nhận</div>
+              </div>
+              <span style="color:var(--text-on-dark-muted)">›</span>
+            </div>
+            <div class="quick-sample-item" onclick="quickLookup('BDU2026-100006')">
+              <span class="qs-code">100006</span>
+              <div style="flex:1;min-width:0">
+                <div class="qs-name">Đặng Quỳnh Anh</div>
+                <div class="qs-sub">Dược học • Cần bổ sung</div>
+              </div>
+              <span style="color:var(--text-on-dark-muted)">›</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom 3-Card Bento Strip -->
+      <div class="bento-bottom-row">
+        <div class="bento-card interactive bento-item">
+          <div class="card-header" style="margin-bottom:8px">
+            <div>
+              <h3 class="card-title">Tiến độ xét duyệt hồ sơ</h3>
+              <p class="card-sub">Tỷ lệ hồ sơ đã duyệt trên toàn hệ thống</p>
+            </div>
+            <strong class="tabular" id="progress-percent-text">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-seg dark" id="prog-approved" style="width:0%"></div>
+            <div class="progress-seg mid" id="prog-reviewing" style="width:0%"></div>
+            <div class="progress-seg light" id="prog-pending" style="width:0%"></div>
+          </div>
+          <div class="kpi-foot">
+            <span>Trúng tuyển / Đang xử lý / Chờ</span>
+            <button class="btn btn-soft btn-sm" onclick="switchTab('stats')">Chi tiết →</button>
+          </div>
+        </div>
+
+        <div class="bento-card interactive bento-item">
+          <div class="card-header" style="margin-bottom:10px">
+            <div>
+              <h3 class="card-title">Thao tác nhanh</h3>
+              <p class="card-sub">Truy cập trực tiếp các phân hệ chính</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" onclick="switchTab('register')">+ Đăng ký mới</button>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('lookup')">Tra cứu &amp; Nộp S3</button>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('admin')">Cổng Cán bộ</button>
+          </div>
+        </div>
+
+        <div class="bento-card obsidian interactive bento-item">
+          <div class="card-header" style="margin-bottom:10px">
+            <div>
+              <h3 class="card-title" style="color:#fff">Bảo mật &amp; Lưu trữ S3</h3>
+              <p class="card-sub">Private Bucket + IAM Role + Presigned URL</p>
+            </div>
+            <span class="kbd-chip" style="background:rgba(255,255,255,0.14);color:#fff">3-TIER</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-on-dark-muted)">
+            Sẵn sàng triển khai song song trên <strong>Amazon EC2 (ASG)</strong> và <strong>Amazon ECS (Fargate)</strong> với 2 tầng ALB và RDS MySQL.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: ĐĂNG KÝ XÉT TUYỂN
+         ================================================================ -->
+    <section id="tab-register" class="tab-section">
+      <div class="bento-main-split">
+        <div class="bento-card bento-item">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Phiếu Đăng ký Xét tuyển Trực tuyến</h2>
+              <p class="card-sub">Điền thông tin thí sinh và đính kèm học bạ/CCCD (không nhập dữ liệu cá nhân thật khi thử nghiệm)</p>
+            </div>
+          </div>
+          <div id="register-alert"></div>
+          <form id="register-form">
+            <div class="form-grid">
+              <div class="form-section-label">1. Thông tin cá nhân</div>
+              <div class="form-group">
+                <label>Họ và tên thí sinh <span class="req">*</span></label>
+                <input type="text" name="full_name" required placeholder="VD: Nguyễn Văn An" oninput="updateLivePreview()" />
+              </div>
+              <div class="form-group">
+                <label>Số CCCD/CMND <span class="req">*</span></label>
+                <input type="text" name="cccd" required pattern="[0-9]{9,12}" placeholder="9 - 12 chữ số" />
+              </div>
+              <div class="form-group">
+                <label>Ngày sinh <span class="req">*</span></label>
+                <input type="date" name="dob" required value="2008-05-15" />
+              </div>
+              <div class="form-group">
+                <label>Giới tính</label>
+                <select name="gender">
+                  <option value="Nam">Nam</option>
+                  <option value="Nữ">Nữ</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Số điện thoại <span class="req">*</span></label>
+                <input type="tel" name="phone" required placeholder="09xxxxxxxx" />
+              </div>
+              <div class="form-group">
+                <label>Email liên hệ <span class="req">*</span></label>
+                <input type="email" name="email" required placeholder="thisinh@example.com" />
+              </div>
+              <div class="form-group full">
+                <label>Địa chỉ thường trú <span class="req">*</span></label>
+                <input type="text" name="address" required placeholder="Số nhà, Phường/Xã, Quận/Huyện, Tỉnh/TP" />
+              </div>
+
+              <div class="form-section-label">2. Nguyện vọng &amp; Kết quả học tập</div>
+              <div class="form-group">
+                <label>Trường THPT <span class="req">*</span></label>
+                <input type="text" name="high_school" required placeholder="VD: THPT Chuyên Hùng Vương" />
+              </div>
+              <div class="form-group">
+                <label>Năm tốt nghiệp</label>
+                <input type="number" name="graduation_year" value="2026" min="2015" max="2030" />
+              </div>
+              <div class="form-group">
+                <label>Ngành đăng ký xét tuyển <span class="req">*</span></label>
+                <select name="major_id" id="reg-major-select" required onchange="updateLivePreview()"></select>
+              </div>
+              <div class="form-group">
+                <label>Phương thức xét tuyển <span class="req">*</span></label>
+                <select name="admission_method" required onchange="updateLivePreview()">
+                  <option value="HOC_BA">Xét học bạ THPT</option>
+                  <option value="THPT_QG">Điểm thi tốt nghiệp THPT</option>
+                  <option value="DGNL">Điểm Đánh giá năng lực (thang 30)</option>
+                  <option value="XET_TUYEN_THANG">Xét tuyển thẳng / Chứng chỉ quốc tế</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Tổ hợp môn xét tuyển <span class="req">*</span></label>
+                <select name="subject_group" required onchange="updateLivePreview()">
+                  <option value="A00">A00 (Toán, Lý, Hóa)</option>
+                  <option value="A01">A01 (Toán, Lý, Anh)</option>
+                  <option value="D01">D01 (Toán, Văn, Anh)</option>
+                  <option value="C01">C01 (Toán, Văn, Lý)</option>
+                  <option value="B00">B00 (Toán, Hóa, Sinh)</option>
+                  <option value="C00">C00 (Văn, Sử, Địa)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Tổng điểm xét tuyển (Thang 30) <span class="req">*</span></label>
+                <input type="number" name="score" step="0.05" min="0" max="30" required placeholder="VD: 24.5" oninput="updateLivePreview()" />
+              </div>
+              <div class="form-group">
+                <label>Khu vực ưu tiên</label>
+                <select name="priority_area">
+                  <option value="KV1">KV1</option>
+                  <option value="KV2-NT">KV2-NT</option>
+                  <option value="KV2" selected>KV2</option>
+                  <option value="KV3">KV3</option>
+                </select>
+              </div>
+
+              <div class="form-section-label">3. Tài liệu đính kèm (Lưu lên Amazon S3 / Local)</div>
+              <div class="form-group">
+                <label>Loại tài liệu đính kèm</label>
+                <select id="reg-doc-type">
+                  <option value="HOC_BA">Học bạ THPT</option>
+                  <option value="CCCD">Ảnh CCCD/CMND</option>
+                  <option value="TOT_NGHIEP">Giấy chứng nhận tốt nghiệp</option>
+                  <option value="ANH_THE">Ảnh chân dung 3x4</option>
+                  <option value="CHUNG_CHI">Chứng chỉ ngoại ngữ / Giải thưởng</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <div class="upload-zone">
+                  <label style="display:block;margin-bottom:6px">Chọn tệp minh chứng (PDF, JPG, PNG, WEBP — tối đa 10MB)</label>
+                  <input type="file" id="reg-file" accept=".pdf,.jpg,.jpeg,.png,.webp" style="background:transparent;border:none;padding:4px 0" />
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
+              <button type="submit" class="btn btn-primary" id="reg-submit-btn">Nộp hồ sơ xét tuyển</button>
+              <button type="reset" class="btn btn-outline" onclick="setTimeout(updateLivePreview, 50)">Nhập lại biểu mẫu</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Preview Card (Obsidian) -->
+        <div class="bento-card obsidian bento-item" style="align-self:start">
+          <div class="aws-kicker">Xem trước phiếu đăng ký</div>
+          <h3 class="aws-node-headline" id="prev-name" style="margin-bottom:4px">Thí sinh mới</h3>
+          <p class="aws-node-meta" id="prev-major">Chưa chọn ngành đào tạo</p>
+
+          <div class="aws-detail-list" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-dark)">
+            <div class="aws-detail-row"><span>Phương thức</span><code id="prev-method">Xét học bạ THPT</code></div>
+            <div class="aws-detail-row"><span>Tổ hợp môn</span><code id="prev-group">A00</code></div>
+            <div class="aws-detail-row"><span>Điểm xét tuyển</span><code id="prev-score">-- / 30</code></div>
+            <div class="aws-detail-row"><span>Trạng thái ban đầu</span><code>PENDING</code></div>
+          </div>
+
+          <div style="margin-top:22px;padding:14px;border-radius:14px;background:rgba(255,255,255,0.06);font-size:12.5px;color:var(--text-on-dark-muted)">
+            Sau khi nộp thành công, hệ thống tự động cấp <strong style="color:#fff">Mã hồ sơ BDU2026-XXXXXX</strong> để tra cứu kết quả, bổ sung tài liệu S3 và chỉnh sửa thông tin khi chưa khóa duyệt.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: TRA CỨU & HỒ SƠ
+         ================================================================ -->
+    <section id="tab-lookup" class="tab-section">
+      <div class="bento-card bento-item" style="margin-bottom:18px">
+        <div class="card-header" style="margin-bottom:12px">
+          <div>
+            <h2 class="card-title">Tra cứu Kết quả &amp; Bổ sung Tài liệu</h2>
+            <p class="card-sub">Nhập chính xác Mã hồ sơ, số CCCD hoặc Số điện thoại đã đăng ký</p>
+          </div>
+        </div>
+        <form id="lookup-form" style="display:flex;gap:10px;flex-wrap:wrap">
+          <input type="text" id="lookup-query" style="flex:1;min-width:240px;border-radius:999px;padding:11px 18px"
+                 placeholder="VD: BDU2026-100001, 074208000101 hoặc 0901000101..." required />
+          <button type="submit" class="btn btn-primary">Tra cứu ngay</button>
+        </form>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <span style="font-size:12px;color:var(--text-muted)">Hồ sơ mẫu:</span>
+          <button type="button" class="btn btn-soft btn-sm" onclick="quickLookup('BDU2026-100001')">BDU2026-100001</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="quickLookup('BDU2026-100004')">BDU2026-100004</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="quickLookup('BDU2026-100006')">BDU2026-100006</button>
+        </div>
+      </div>
+      <div id="lookup-results"></div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: THỐNG KÊ
+         ================================================================ -->
+    <section id="tab-stats" class="tab-section">
+      <div class="bento-kpi-row">
+        <div class="bento-card obsidian kpi-card bento-item">
+          <div class="kpi-head"><span>Tổng số hồ sơ</span></div>
+          <div class="kpi-metric-row"><div class="kpi-value tabular" id="st-total">0</div></div>
+          <div class="kpi-foot"><span>Cập nhật trực tiếp từ MySQL</span></div>
+        </div>
+        <div class="bento-card kpi-card bento-item">
+          <div class="kpi-head"><span>Trúng tuyển (Approved)</span></div>
+          <div class="kpi-metric-row"><div class="kpi-value tabular" id="st-approved">0</div></div>
+          <div class="kpi-foot"><span>Đã qua thẩm định hội đồng</span></div>
+        </div>
+        <div class="bento-card kpi-card bento-item">
+          <div class="kpi-head"><span>Điểm xét tuyển TB</span></div>
+          <div class="kpi-metric-row"><div class="kpi-value tabular" id="st-avg">0</div></div>
+          <div class="kpi-foot"><span>Thang điểm 30</span></div>
+        </div>
+        <div class="bento-card kpi-card bento-item">
+          <div class="kpi-head"><span>Tài liệu S3 / Tổng</span></div>
+          <div class="kpi-metric-row"><div class="kpi-value tabular" id="st-docs">0 / 0</div></div>
+          <div class="kpi-foot"><span>Tệp lưu trữ an toàn</span></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="bento-card bento-item">
+          <div class="card-header"><h3 class="card-title">Số lượng hồ sơ theo Ngành</h3></div>
+          <div class="chart-box"><canvas id="chart-major"></canvas></div>
+        </div>
+        <div class="bento-card bento-item">
+          <div class="card-header"><h3 class="card-title">Phân bổ Trạng thái Hồ sơ</h3></div>
+          <div class="chart-box"><canvas id="chart-status"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="bento-card bento-item">
+          <div class="card-header"><h3 class="card-title">Theo Phương thức Xét tuyển</h3></div>
+          <div class="chart-box"><canvas id="chart-method"></canvas></div>
+        </div>
+        <div class="bento-card bento-item">
+          <div class="card-header"><h3 class="card-title">Bảng Chỉ tiêu &amp; Số lượng Đăng ký</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Mã ngành</th><th>Tên ngành</th><th>Chỉ tiêu</th><th>Hồ sơ</th><th>Đạt</th></tr></thead>
+              <tbody id="stats-major-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 5: QUẢN TRỊ BDU
+         ================================================================ -->
+    <section id="tab-admin" class="tab-section">
+      <div id="admin-login-card" class="bento-card bento-item" style="max-width:440px;margin:18px auto;padding:30px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+          <div class="brand-mark">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <h2 class="card-title">Cổng Cán bộ Tuyển sinh</h2>
+            <p class="card-sub">Đăng nhập JWT quản trị hồ sơ &amp; kiểm thử tải</p>
+          </div>
+        </div>
+        <div id="admin-login-alert"></div>
+        <form id="admin-login-form">
+          <div class="form-group" style="margin-bottom:12px">
+            <label>Email / Tên đăng nhập</label>
+            <input type="text" id="admin-email" value="admin@bdu.edu.vn" required />
+          </div>
+          <div class="form-group" style="margin-bottom:18px">
+            <label>Mật khẩu</label>
+            <input type="password" id="admin-password" value="Admin@Bdu2026" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Đăng nhập quản trị</button>
+        </form>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:14px;text-align:center">
+          Tài khoản demo: <code>admin@bdu.edu.vn</code> / <code>Admin@Bdu2026</code>
+        </p>
+      </div>
+
+      <div id="admin-panel" style="display:none">
+        <div class="bento-card bento-item">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Quản lý Hồ sơ Xét tuyển</h2>
+              <p class="card-sub" id="admin-user-label"></p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-outline btn-sm" onclick="exportCsv()">Xuất Excel (CSV)</button>
+              <button class="btn btn-primary btn-sm" id="stress-btn" onclick="triggerStressTest()">Giả lập tải CPU (Test Auto Scaling)</button>
+              <button class="btn btn-danger btn-sm" onclick="adminLogout()">Đăng xuất</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="flt-search" placeholder="Tìm theo mã hồ sơ, tên, CCCD, SĐT..." />
+            <select id="flt-status">
+              <option value="">Tất cả trạng thái</option>
+              <option value="PENDING">Chờ tiếp nhận</option>
+              <option value="REVIEWING">Đang thẩm định</option>
+              <option value="NEED_INFO">Yêu cầu bổ sung</option>
+              <option value="APPROVED">Trúng tuyển</option>
+              <option value="REJECTED">Không đạt</option>
+            </select>
+            <select id="flt-major"><option value="">Tất cả ngành</option></select>
+            <button class="btn btn-primary btn-sm" onclick="loadAdminApplications()">Lọc dữ liệu</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã hồ sơ</th>
+                  <th>Thí sinh</th>
+                  <th>Ngành đăng ký</th>
+                  <th>Phương thức</th>
+                  <th>Điểm</th>
+                  <th>Tài liệu</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="admin-app-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Chi tiết & Xét duyệt Hồ sơ (Admin) -->
+  <div id="admin-modal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 class="card-title" id="modal-app-title">Chi tiết hồ sơ</h3>
+        <button class="btn btn-soft btn-sm" onclick="closeModal()">Đóng</button>
+      </div>
+      <div id="modal-app-body"></div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Ctrl + K) -->
+  <div id="cmd-modal" class="modal-backdrop" onclick="if(event.target===this) closeCmdModal()">
+    <div class="modal-box cmd-box">
+      <div class="cmd-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="cmd-input" placeholder="Nhập mã hồ sơ (BDU2026-...) hoặc chọn chức năng..." oninput="renderCmdList()" onkeydown="handleCmdEnter(event)" />
+        <span class="kbd-chip">ESC</span>
+      </div>
+      <div class="cmd-list" id="cmd-list"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <footer>
+    <span>Trường Đại học Bình Dương (BDU) — Cổng Tuyển sinh 3-Tier AWS (EC2 / ECS • RDS MySQL • Amazon S3)</span>
+    <span>Học phần Điện toán đám mây (INF1003)</span>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

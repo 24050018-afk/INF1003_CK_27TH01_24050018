@@ -1,0 +1,78 @@
+{
+  "family": "bdu-tuyensinh-backend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/bdu-ecs-s3-task-role",
+  "containerDefinitions": [
+    {
+      "name": "bdu-backend",
+      "image": "<ACCOUNT_ID>.dkr.ecr.ap-southeast-1.amazonaws.com/bdu-tuyensinh-backend:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 5000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "PORT",
+          "value": "5000"
+        },
+        {
+          "name": "DB_HOST",
+          "value": "<YOUR_RDS_MYSQL_ENDPOINT>"
+        },
+        {
+          "name": "DB_PORT",
+          "value": "3306"
+        },
+        {
+          "name": "DB_USER",
+          "value": "admin"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "value": "<YOUR_RDS_PASSWORD>"
+        },
+        {
+          "name": "DB_NAME",
+          "value": "bdu_tuyensinh"
+        },
+        {
+          "name": "JWT_SECRET",
+          "value": "<YOUR_STRONG_JWT_SECRET>"
+        },
+        {
+          "name": "STORAGE_MODE",
+          "value": "s3"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "ap-southeast-1"
+        },
+        {
+          "name": "S3_BUCKET_NAME",
+          "value": "bdu-tuyensinh-docs-24050018"
+        },
+        {
+          "name": "ENABLE_STRESS_TEST",
+          "value": "true"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/bdu-tuyensinh-backend",
+          "awslogs-region": "ap-southeast-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

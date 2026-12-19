@@ -1,0 +1,55 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: bdu-mysql
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: bdu_tuyensinh
+      MYSQL_USER: bdu_user
+      MYSQL_PASSWORD: bdu_password_2026
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: bdu-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PORT: 5000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: bdu_user
+      DB_PASSWORD: bdu_password_2026
+      DB_NAME: bdu_tuyensinh
+      JWT_SECRET: local-dev-jwt-secret-change-in-prod
+      STORAGE_MODE: local
+      ENABLE_STRESS_TEST: "true"
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: bdu-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:5000
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql_data:
