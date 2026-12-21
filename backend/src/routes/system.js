@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const os = require('os');
 const { spawn } = require('child_process');
 const { S3Client, HeadBucketCommand, GetObjectCommand } = require('@aws-sdk/client-s3');
