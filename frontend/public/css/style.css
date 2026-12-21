@@ -411,8 +411,36 @@ main { max-width: 1320px; width: 100%; margin: 0 auto; padding: 12px 24px 40px; 
   white-space: nowrap;
 }
 
+.sw-state.is-online {
+  color: var(--status-ok-text);
+}
+
+.sw-state.is-local {
+  color: var(--status-info);
+}
+
 .sw-state.is-offline {
   color: var(--status-err);
+}
+
+.s3-school-logo {
+  height: 30px;
+  width: auto;
+  max-width: 96px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 2px 5px;
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.pulse-dot.local {
+  background: var(--status-info);
+  box-shadow: 0 0 8px rgba(2, 132, 199, 0.5);
+}
+.pulse-dot.local::after {
+  background: rgba(2, 132, 199, 0.25);
 }
 
 .icon-circle-btn .dot-badge.offline {
@@ -1039,10 +1067,102 @@ footer {
 }
 
 /* ==========================================================================
+   S3 SCHOOL MEDIA GALLERY
+   ========================================================================== */
+.s3-gallery-card {
+  margin-bottom: 18px;
+}
+
+.s3-gallery-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  background: var(--status-ok-bg);
+  color: var(--status-ok-text);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.s3-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.s3-gallery-item {
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.s3-gallery-item:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.s3-gallery-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-surface-hover);
+  overflow: hidden;
+}
+
+.s3-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s var(--ease-spring);
+}
+
+.s3-gallery-item:hover .s3-gallery-thumb img {
+  transform: scale(1.04);
+}
+
+.s3-gallery-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.s3-gallery-fallback code {
+  font-size: 11px;
+  color: var(--accent-text);
+  word-break: break-all;
+}
+
+.s3-gallery-caption {
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+/* ==========================================================================
    RESPONSIVE
    ========================================================================== */
 @media (max-width: 1100px) {
   .bento-kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .s3-gallery-grid { grid-template-columns: repeat(2, 1fr); }
   .bento-main-split { grid-template-columns: 1fr; }
   .bento-bottom-row { grid-template-columns: 1fr; }
   .search-trigger span.search-label { display: none; }
@@ -1054,7 +1174,7 @@ footer {
   .nav-pill-group { order: 3; width: 100%; justify-content: flex-start; }
   main { padding: 10px 14px 32px; }
   .page-title { font-size: 25px; }
-  .bento-kpi-row, .grid-2, .form-grid { grid-template-columns: 1fr; }
+  .bento-kpi-row, .s3-gallery-grid, .grid-2, .form-grid { grid-template-columns: 1fr; }
   .major-board-head { display: none; }
   .major-row { grid-template-columns: 1fr; gap: 8px; }
   .major-row-action { justify-content: flex-start; }

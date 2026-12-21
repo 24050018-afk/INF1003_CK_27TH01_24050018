@@ -254,31 +254,110 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ==========================================================================
-// AWS 3-TIER LIVE STATUS
+// AWS 3-TIER LIVE STATUS & S3 SCHOOL MEDIA
 // ==========================================================================
-function setConnectionIndicators({ backendOk, dbOk, backendLabel, dbLabel }) {
+function setConnectionIndicators({ backendOk, dbOk, s3State, backendLabel, dbLabel, s3Label }) {
   const dotBe = document.getElementById('dot-backend');
   const dotDb = document.getElementById('dot-database');
+  const dotS3 = document.getElementById('dot-s3');
   const txtBe = document.getElementById('status-backend-text');
   const txtDb = document.getElementById('status-database-text');
+  const txtS3 = document.getElementById('status-s3-text');
   const pill = document.getElementById('header-status-pill');
   const cardDot = document.getElementById('card-pulse-dot');
   const navDot = document.getElementById('nav-health-dot');
 
   if (dotBe) dotBe.classList.toggle('offline', !backendOk);
   if (dotDb) dotDb.classList.toggle('offline', !dbOk);
+
+  if (dotS3) {
+    dotS3.classList.remove('offline', 'local');
+    if (s3State === 'local') {
+      dotS3.classList.add('local');
+    } else if (s3State !== 'connected') {
+      dotS3.classList.add('offline');
+    }
+  }
+
   if (txtBe) {
     txtBe.textContent = backendLabel;
+    txtBe.classList.toggle('is-online', backendOk);
     txtBe.classList.toggle('is-offline', !backendOk);
   }
   if (txtDb) {
     txtDb.textContent = dbLabel;
+    txtDb.classList.toggle('is-online', dbOk);
     txtDb.classList.toggle('is-offline', !dbOk);
   }
-  const allOk = backendOk && dbOk;
+  if (txtS3) {
+    txtS3.textContent = s3Label;
+    txtS3.classList.toggle('is-online', s3State === 'connected');
+    txtS3.classList.toggle('is-local', s3State === 'local');
+    txtS3.classList.toggle('is-offline', s3State !== 'connected' && s3State !== 'local');
+  }
+
+  const allOk = backendOk && dbOk && s3State !== 'error';
   if (pill) pill.classList.toggle('has-error', !allOk);
   if (cardDot) cardDot.classList.toggle('offline', !allOk);
   if (navDot) navDot.classList.toggle('offline', !allOk);
+}
+
+function renderS3SchoolMedia(beRes) {
+  const logoEl = document.getElementById('bdu-s3-logo');
+  const gallerySection = document.getElementById('s3-gallery-section');
+  const galleryGrid = document.getElementById('s3-gallery-grid');
+  const bucketLabel = document.getElementById('s3-gallery-bucket-label');
+
+  const isS3Connected = Boolean(beRes && beRes.s3 === 'connected');
+  const media = (beRes && beRes.media) || {};
+
+  // 1. Logo trường BDU trên thanh trạng thái
+  if (logoEl) {
+    if (isS3Connected && media.logo && media.logo.url) {
+      logoEl.onload = () => { logoEl.style.display = 'block'; };
+      logoEl.onerror = () => { logoEl.style.display = 'none'; };
+      logoEl.title = media.logo.title || 'Logo Đại học Bình Dương';
+      logoEl.src = media.logo.url;
+    } else {
+      logoEl.style.display = 'none';
+      logoEl.removeAttribute('src');
+    }
+  }
+
+  // 2. Gallery 4 ảnh banner/poster sự kiện BDU
+  if (!gallerySection || !galleryGrid) return;
+
+  const gallery = isS3Connected && Array.isArray(media.gallery) ? media.gallery : [];
+  if (gallery.length === 0) {
+    gallerySection.style.display = 'none';
+    galleryGrid.innerHTML = '';
+    return;
+  }
+
+  if (bucketLabel) {
+    bucketLabel.textContent = beRes.s3Bucket ? `S3: ${beRes.s3Bucket}` : 'Amazon S3';
+  }
+
+  galleryGrid.innerHTML = gallery.map((item) => {
+    const title = escapeHtml(item.title || 'Hình ảnh Đại học Bình Dương');
+    const url = escapeHtml(item.url || '');
+    const key = escapeHtml(item.key || '');
+    return `
+      <figure class="s3-gallery-item">
+        <div class="s3-gallery-thumb">
+          <img src="${url}" alt="${title}" loading="lazy"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="s3-gallery-fallback" style="display:none">
+            <span>Chưa có tệp trên S3</span>
+            <code>${key}</code>
+          </div>
+        </div>
+        <figcaption class="s3-gallery-caption">${title}</figcaption>
+      </figure>
+    `;
+  }).join('');
+
+  gallerySection.style.display = 'block';
 }
 
 async function refreshCloudInfo(withToast = false) {
@@ -304,6 +383,17 @@ async function refreshCloudInfo(withToast = false) {
 
     const backendOk = Boolean(beRes && (beRes.tier === 'backend' || beRes.hostname));
     const dbOk = beRes.db === 'connected';
+    const s3State = beRes.s3 || (beRes.storageMode === 's3' ? 'error' : 'local');
+
+    let s3Label = 'Chế độ Local';
+    if (s3State === 'connected') {
+      s3Label = beRes.s3Bucket ? `Đã kết nối (${beRes.s3Bucket})` : 'Đã kết nối S3';
+    } else if (s3State === 'error') {
+      s3Label = 'Lỗi kết nối S3';
+    } else if (s3State !== 'local') {
+      s3Label = 'Chưa kết nối';
+    }
+
     const storageText = beRes.storageMode === 's3'
       ? `Amazon S3 (${beRes.s3Bucket || 'bucket'})`
       : 'Local Disk (Dev)';
@@ -318,14 +408,24 @@ async function refreshCloudInfo(withToast = false) {
     setConnectionIndicators({
       backendOk,
       dbOk,
+      s3State,
       backendLabel: backendOk ? `Đã kết nối (${beRes.hostname || 'node'})` : 'Chưa kết nối',
-      dbLabel: dbOk ? 'MySQL đã kết nối' : 'Chưa kết nối'
+      dbLabel: dbOk ? 'MySQL đã kết nối' : 'Chưa kết nối',
+      s3Label
     });
 
+    renderS3SchoolMedia(beRes);
+
     if (withToast) {
-      showToast(dbOk
-        ? `Backend (${beRes.hostname}) & Database đã kết nối`
-        : `Backend đã kết nối nhưng Database đang mất kết nối`);
+      if (!dbOk) {
+        showToast('Backend đã kết nối nhưng Database đang mất kết nối');
+      } else if (s3State === 'connected') {
+        showToast(`Backend (${beRes.hostname}), Database & Amazon S3 đã kết nối`);
+      } else if (s3State === 'error') {
+        showToast(`Backend & Database OK — Lỗi S3: ${beRes.s3Error || 'Không truy cập được bucket'}`);
+      } else {
+        showToast(`Backend (${beRes.hostname}) & Database OK (Lưu trữ Local)`);
+      }
     }
   } catch (err) {
     document.getElementById('info-be-host').textContent = 'Không kết nối được API';
@@ -334,9 +434,12 @@ async function refreshCloudInfo(withToast = false) {
     setConnectionIndicators({
       backendOk: false,
       dbOk: false,
+      s3State: 'error',
       backendLabel: 'Chưa kết nối',
-      dbLabel: 'Chưa kết nối'
+      dbLabel: 'Chưa kết nối',
+      s3Label: 'Chưa kết nối'
     });
+    renderS3SchoolMedia(null);
     if (withToast) showToast('Backend & Database chưa kết nối (kiểm tra cổng 5000)');
   } finally {
     if (beEl) beEl.style.opacity = '1';

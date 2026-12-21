@@ -88,7 +88,8 @@
         </p>
       </div>
       <div class="header-right">
-        <div class="status-weather-pill" id="header-status-pill" onclick="refreshCloudInfo(true)" title="Nhấn để kiểm tra lại kết nối Backend & Database">
+        <div class="status-weather-pill" id="header-status-pill" onclick="refreshCloudInfo(true)" title="Nhấn để kiểm tra lại kết nối Backend, Database &amp; Amazon S3">
+          <img id="bdu-s3-logo" class="s3-school-logo" alt="Logo Đại học Bình Dương" style="display:none" />
           <div class="status-pill-item">
             <span class="pulse-dot offline" id="dot-backend"></span>
             <div class="status-pill-text">
@@ -102,6 +103,14 @@
             <div class="status-pill-text">
               <span class="sw-label">Database</span>
               <span class="sw-state" id="status-database-text">Đang kiểm tra...</span>
+            </div>
+          </div>
+          <span class="status-pill-divider" aria-hidden="true"></span>
+          <div class="status-pill-item">
+            <span class="pulse-dot offline" id="dot-s3"></span>
+            <div class="status-pill-text">
+              <span class="sw-label">Amazon S3</span>
+              <span class="sw-state" id="status-s3-text">Đang kiểm tra...</span>
             </div>
           </div>
         </div>
@@ -260,6 +269,21 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- S3 School Media Gallery (chỉ hiện khi kết nối Amazon S3 thành công) -->
+      <div class="bento-card bento-item s3-gallery-card" id="s3-gallery-section" style="display:none">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Hình ảnh &amp; Sự kiện Trường Đại học Bình Dương (tải từ Amazon S3)</h2>
+            <p class="card-sub">Tải trực tiếp từ Amazon S3 Private Bucket qua Presigned URL</p>
+          </div>
+          <span class="s3-gallery-badge">
+            <span class="pulse-dot"></span>
+            <span id="s3-gallery-bucket-label">Amazon S3</span>
+          </span>
+        </div>
+        <div class="s3-gallery-grid" id="s3-gallery-grid"></div>
       </div>
 
       <!-- Bottom 3-Card Bento Strip -->
